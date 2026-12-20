@@ -19,6 +19,7 @@ config/icon="res://icon.png"
 [autoload]
 
 SaveGame="*res://scripts/save_game.gd"
+RiftFont="*res://scripts/rift_font.gd"
 
 [display]
 

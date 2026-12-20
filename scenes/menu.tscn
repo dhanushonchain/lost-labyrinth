@@ -68,21 +68,26 @@ script = ExtResource("1_menu")
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="Wordmark" type="TextureRect" parent="UI"]
-offset_left = 160.0
-offset_top = 156.0
-offset_right = 480.0
-offset_bottom = 208.0
+[node name="Wordmark" type="Label" parent="UI"]
+offset_left = 40.0
+offset_top = 148.0
+offset_right = 600.0
+offset_bottom = 222.0
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_override_colors/font_color = Color(0.91, 0.77, 0.51, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.02, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 30
+text = "Lost
+Labyrinth"
+horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="UI"]
 offset_left = 210.0
-offset_top = 214.0
+offset_top = 236.0
 offset_right = 430.0
-offset_bottom = 346.0
-theme_override_constants/separation = 10
+offset_bottom = 356.0
+theme_override_constants/separation = 8
 
 [node name="Play" type="Button" parent="UI/Buttons"]
 custom_minimum_size = Vector2(220, 34)
@@ -91,7 +96,7 @@ theme_override_colors/font_hover_color = Color(1, 0.86, 0.55, 1)
 theme_override_colors/font_focus_color = Color(1, 0.9, 0.62, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.82, 0.45, 1)
 theme_override_colors/font_disabled_color = Color(0.45, 0.42, 0.38, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
@@ -106,7 +111,7 @@ theme_override_colors/font_hover_color = Color(1, 0.86, 0.55, 1)
 theme_override_colors/font_focus_color = Color(1, 0.9, 0.62, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.82, 0.45, 1)
 theme_override_colors/font_disabled_color = Color(0.45, 0.42, 0.38, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
@@ -121,7 +126,7 @@ theme_override_colors/font_hover_color = Color(1, 0.86, 0.55, 1)
 theme_override_colors/font_focus_color = Color(1, 0.9, 0.62, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.82, 0.45, 1)
 theme_override_colors/font_disabled_color = Color(0.45, 0.42, 0.38, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
@@ -138,7 +143,7 @@ offset_bottom = 32.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.8, 0.74, 0.6, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
 text = "Multiplayer is still sealed."
 horizontal_alignment = 1

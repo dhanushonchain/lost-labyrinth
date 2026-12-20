@@ -1,6 +1,5 @@
 extends CanvasLayer
 
-const WORDMARK := preload("res://assets/sprites/wordmark.png")
 
 var _open := false
 var _hint_was_visible := false
@@ -42,25 +41,28 @@ func _build() -> void:
 	knight.scale = Vector2(2, 2)
 	add_child(knight)
 
-	var wordmark := TextureRect.new()
+	var wordmark := Label.new()
 	wordmark.name = "Wordmark"
-	wordmark.texture = WORDMARK
-	wordmark.offset_left = 160
-	wordmark.offset_top = 156
-	wordmark.offset_right = 480
-	wordmark.offset_bottom = 208
+	wordmark.text = "Lost\nLabyrinth"
+	wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wordmark.offset_left = 40
+	wordmark.offset_top = 148
+	wordmark.offset_right = 600
+	wordmark.offset_bottom = 222
 	wordmark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wordmark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	wordmark.add_theme_font_size_override("font_size", 30)
+	wordmark.add_theme_color_override("font_color", Color(0.91, 0.77, 0.51))
+	wordmark.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02))
+	wordmark.add_theme_constant_override("outline_size", 2)
 	add_child(wordmark)
 
 	var buttons := VBoxContainer.new()
 	buttons.name = "Buttons"
 	buttons.offset_left = 210
-	buttons.offset_top = 214
+	buttons.offset_top = 236
 	buttons.offset_right = 430
-	buttons.offset_bottom = 346
-	buttons.add_theme_constant_override("separation", 10)
+	buttons.offset_bottom = 356
+	buttons.add_theme_constant_override("separation", 8)
 	add_child(buttons)
 
 	var play := _button("New Game")
@@ -84,18 +86,19 @@ func _build() -> void:
 	note.offset_bottom = 32
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.add_theme_font_size_override("font_size", 14)
+	note.add_theme_font_size_override("font_size", 10)
 	note.add_theme_color_override("font_color", Color(0.8, 0.74, 0.6))
 	note.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	note.add_theme_constant_override("outline_size", 4)
+	note.add_theme_constant_override("outline_size", 2)
 	add_child(note)
+	RiftFont.paint(self)
 
 
 func _button(label: String) -> Button:
 	var button := Button.new()
 	button.text = label
 	button.custom_minimum_size = Vector2(220, 34)
-	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_font_size_override("font_size", 20)
 	button.add_theme_color_override("font_color", Color(0.94, 0.88, 0.74))
 	button.add_theme_color_override("font_hover_color", Color(1, 0.86, 0.55))
 	button.add_theme_color_override("font_focus_color", Color(1, 0.9, 0.62))

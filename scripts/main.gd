@@ -10,4 +10,5 @@ func _ready() -> void:
 	$Room.hint_changed.connect(hud.show_hint)
 	$Room.reward_found.connect(hud.show_reward)
 	hud.update_health(player.hp(), player.max_hp())
+	RiftFont.paint(hud)
 	hud.show_hint("")

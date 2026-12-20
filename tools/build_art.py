@@ -643,37 +643,50 @@ def build_glow():
     write_png(ROOT / "assets/lights/glow.png", c)
 
 
-FONT = {
-    "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
-    "B": ("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
-    "H": ("#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
-    "I": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"),
-    "L": ("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
-    "N": ("#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"),
-    "O": (".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
-    "R": ("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
-    "S": (".####", "#....", "#....", ".###.", "....#", "....#", "####."),
-    "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
-    "Y": ("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+# Same carved face as scripts/rift_font.gd. A rift opens only in a thick stroke.
+RIFT = {
+    "A": ("..#.#..", ".#...#.", "#.....#", "#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#"),
+    "B": ("######.", "#.....#", "#.....#", "######.", "#.....#", "#.....#", "#.....#", "#.....#", "######."),
+    "H": ("#.....#", "#.....#", "#.....#", "#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#"),
+    "I": ("#######", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "#######"),
+    "L": ("#......", "#......", "#......", "#......", "#......", "#......", "#......", "#......", "#######"),
+    "N": ("#.....#", "##....#", "#.#...#", "#..#..#", "#...#.#", "#....##", "#.....#", "#.....#", "#.....#"),
+    "O": (".#####.", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", ".#####."),
+    "R": ("######.", "#.....#", "#.....#", "#.....#", "######.", "#..#...", "#...#..", "#....#.", "#.....#"),
+    "S": (".#####.", "#.....#", "#......", "#......", ".#####.", ".....#.", ".....#.", "#.....#", ".#####."),
+    "T": ("#######", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#..."),
+    "Y": ("#.....#", ".#...#.", "..#.#..", "...#...", "...#...", "...#...", "...#...", "...#...", "...#..."),
 }
+RIFT_CRACK = ((2, 3), (3, 4), (4, 5))
 
 
-def _text_width(text, scale, gap):
-    return len(text) * (5 * scale + gap) - gap
+def _rift_rows(glyph):
+    rows = [list(row) for row in RIFT[glyph]]
+    for col, row in RIFT_CRACK:
+        line = rows[row]
+        if line[col] != "#":
+            continue
+        thick = (col > 0 and line[col - 1] == "#") or (col + 1 < len(line) and line[col + 1] == "#")
+        if thick:
+            line[col] = "."
+    return ["".join(line) for line in rows]
+
+
+def _text_width(text, scale):
+    return len(text) * 8 * scale
 
 
 def _draw_text(canvas, text, x, y, scale, color):
     cursor = x
     for glyph in text:
-        rows = FONT[glyph]
-        for row, bits in enumerate(rows):
+        for row, bits in enumerate(_rift_rows(glyph)):
             for col, bit in enumerate(bits):
                 if bit != "#":
                     continue
                 for sy in range(scale):
                     for sx in range(scale):
                         canvas.set(cursor + col * scale + sx, y + row * scale + sy, color)
-        cursor += 5 * scale + 2
+        cursor += 8 * scale
 
 
 def _stamp(dest, src, dx, dy, scale):
@@ -687,18 +700,17 @@ def _stamp(dest, src, dx, dy, scale):
                     dest.set(dx + x * scale + sx, dy + y * scale + sy, color)
 
 
-def build_wordmark():
+def build_wordmark(scale=3):
     lines = ("LOST", "LABYRINTH")
-    scale = 3
-    gap = 2
-    width = max(_text_width(line, scale, gap) for line in lines)
-    height = len(lines) * (7 * scale + 4) - 4
+    line_gap = 4
+    width = max(_text_width(line, scale) for line in lines)
+    height = len(lines) * (9 * scale + line_gap) - line_gap
     plate = Canvas(width, height)
     y = 0
     ink = (232, 196, 130, 255)
     for line in lines:
-        _draw_text(plate, line, (width - _text_width(line, scale, gap)) // 2, y, scale, ink)
-        y += 7 * scale + 4
+        _draw_text(plate, line, (width - _text_width(line, scale)) // 2, y, scale, ink)
+        y += 9 * scale + line_gap
     write_png(ROOT / "assets/sprites/wordmark.png", plate)
     return plate
 
@@ -719,9 +731,9 @@ def build_icon():
             elif edge < 4:
                 icon.set(x, y, C["stone2"])
     hero = draw_hero("down", 0, "idle")
-    _stamp(icon, hero, (256 - 48 * 3) // 2, 28, 3)
-    plate = build_wordmark()
-    _stamp(icon, plate, (256 - plate.w) // 2, 186, 1)
+    _stamp(icon, hero, (256 - 48 * 3) // 2, 18, 3)
+    plate = build_wordmark(3)
+    _stamp(icon, plate, (256 - plate.w) // 2, 184, 1)
     write_png(ROOT / "icon.png", icon)
 
 

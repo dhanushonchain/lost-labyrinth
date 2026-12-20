@@ -3,15 +3,13 @@ extends Node2D
 const TILES := preload("res://assets/tiles/dungeon.png")
 const GLOW := preload("res://assets/lights/glow.png")
 const TORCH_TEX := preload("res://assets/sprites/torch.png")
-const WORDMARK := preload("res://assets/sprites/wordmark.png")
-
 const TILE := 32
 
 
 func _ready() -> void:
 	_build_hall()
 	_add_knight()
-	$UI/Wordmark.texture = WORDMARK
+	RiftFont.paint($UI)
 	$UI/Buttons/Continue.disabled = not SaveGame.has_save()
 	$UI/Buttons/Play.grab_focus()
 	$UI/Buttons/Play.pressed.connect(_play)
