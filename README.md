@@ -8,7 +8,7 @@ A dark-fantasy top-down dungeon crawler. The first room is Gate Hall: stone, tor
 2. Clone the repository.
 3. Open Godot, choose Import, and select `project.godot`.
 4. Press F5, or the Play button in the editor. The main menu opens.
-5. Choose **Play** to enter Gate Hall.
+5. Choose **New Game** to enter Gate Hall.
 
 **Continue** resumes the last run. It stays dim until you have started one. **Multiplayer** is not open yet.
 

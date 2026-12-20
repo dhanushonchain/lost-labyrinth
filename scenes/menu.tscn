@@ -97,7 +97,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
 theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_disabled")
-text = "Play"
+text = "New Game"
 
 [node name="Continue" type="Button" parent="UI/Buttons"]
 custom_minimum_size = Vector2(220, 34)

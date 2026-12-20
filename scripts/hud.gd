@@ -7,7 +7,7 @@ const Hearts = preload("res://scripts/hearts.gd")
 @onready var reward_label: Label = $RewardLabel
 @onready var game_over_label: Label = $GameOverLabel
 
-var _controls := "WASD move     Space strike     E use"
+var _controls := "WASD move     Space strike     E use     Esc menu"
 var _show_controls := true
 
 
