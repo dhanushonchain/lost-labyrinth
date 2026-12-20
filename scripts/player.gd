@@ -34,6 +34,12 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	var direction := _read_direction()
+	var touch := get_tree().get_first_node_in_group("touch_controls")
+	if touch != null and touch.visible:
+		if touch.consume_attack():
+			_begin_attack()
+		if touch.consume_use():
+			_try_use()
 	var attacking := _attack_left > 0.0
 	if direction != Vector2.ZERO and not attacking:
 		facing = direction
@@ -68,7 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_accept"):
 		_begin_attack()
-	elif event is InputEventMouseButton:
+	elif event is InputEventMouseButton and not _touch_on():
 		var click := event as InputEventMouseButton
 		if click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 			var aim := global_position.direction_to(get_global_mouse_position())
@@ -76,9 +82,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				facing = aim
 			_begin_attack()
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_E:
-		var chest = get_tree().get_first_node_in_group("chest")
-		if chest != null and global_position.distance_to(chest.global_position) < 42.0:
-			chest.try_open(self)
+		_try_use()
 
 
 func take_damage(amount: int) -> void:
@@ -165,6 +169,17 @@ func _land_hit() -> void:
 			body.call("take_damage", attack_damage)
 
 
+func _try_use() -> void:
+	var chest = get_tree().get_first_node_in_group("chest")
+	if chest != null and global_position.distance_to(chest.global_position) < 42.0:
+		chest.try_open(self)
+
+
+func _touch_on() -> bool:
+	var touch := get_tree().get_first_node_in_group("touch_controls")
+	return touch != null and touch.visible
+
+
 func _read_direction() -> Vector2:
 	var x := Input.get_axis("ui_left", "ui_right")
 	var y := Input.get_axis("ui_up", "ui_down")
@@ -176,4 +191,8 @@ func _read_direction() -> Vector2:
 		y -= 1.0
 	if Input.is_physical_key_pressed(KEY_S):
 		y += 1.0
-	return Vector2(x, y).limit_length(1.0)
+	var direction := Vector2(x, y)
+	var touch := get_tree().get_first_node_in_group("touch_controls")
+	if touch != null and touch.visible:
+		direction += touch.vector
+	return direction.limit_length(1.0)

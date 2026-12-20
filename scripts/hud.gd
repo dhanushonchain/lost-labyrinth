@@ -15,6 +15,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	game_over_label.visible = false
 	reward_label.visible = false
+	var touch := get_tree().get_first_node_in_group("touch_controls")
+	if touch != null and touch.visible:
+		_show_controls = false
 	show_hint("")
 
 
@@ -42,6 +45,9 @@ func show_reward(text: String) -> void:
 
 
 func show_game_over() -> void:
+	var touch := get_tree().get_first_node_in_group("touch_controls")
+	if touch != null and touch.visible:
+		game_over_label.text = "You fall\nTap to try again"
 	game_over_label.visible = true
 	hint_label.visible = false
 	get_tree().paused = true
@@ -50,7 +56,13 @@ func show_game_over() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not game_over_label.visible or event.is_echo():
 		return
+	var retry := false
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_R:
-		get_viewport().set_input_as_handled()
-		get_tree().paused = false
-		get_tree().reload_current_scene()
+		retry = true
+	elif event is InputEventScreenTouch and event.pressed:
+		retry = true
+	if not retry:
+		return
+	get_viewport().set_input_as_handled()
+	get_tree().paused = false
+	get_tree().reload_current_scene()

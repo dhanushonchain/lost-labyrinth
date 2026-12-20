@@ -18,13 +18,26 @@ func _ready() -> void:
 
 
 func _play() -> void:
+	_fill_screen()
 	SaveGame.clear()
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func _continue() -> void:
 	if SaveGame.has_save():
+		_fill_screen()
 		get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+func _fill_screen() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval(
+			"document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();"
+			+ "if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});",
+			true
+		)
+	elif OS.has_feature("mobile"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 func _multiplayer() -> void:

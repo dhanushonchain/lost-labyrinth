@@ -4,5 +4,6 @@
 *.translation
 export.cfg
 export_presets.cfg
+build/
 __pycache__/
 *.pyc
