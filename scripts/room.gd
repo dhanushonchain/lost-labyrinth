@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 		var wobble := sin(_time * 5.2 + phase) * 0.08
 		if randf() < 0.012:
 			wobble -= 0.22
-		light.energy = 1.35 + wobble
+		light.energy = 1.55 + wobble
 	var next := ""
 	if not $Player.is_down() and not $Chest.opened:
 		if $Player.global_position.distance_to($Chest.global_position) < 42.0:
@@ -160,7 +160,7 @@ func _floor_coords(cell: Vector2i) -> Vector2i:
 
 func _add_ambient() -> void:
 	var ambient := CanvasModulate.new()
-	ambient.color = Color(0.24, 0.32, 0.36)
+	ambient.color = Color(0.36, 0.44, 0.48)
 	ambient.z_index = -20
 	add_child(ambient)
 
@@ -210,9 +210,9 @@ func _add_torch(at: Vector2) -> void:
 	torch.play("burn")
 	var light := PointLight2D.new()
 	light.texture = GLOW
-	light.texture_scale = 3.3
-	light.color = Color(1.0, 0.68, 0.38)
-	light.energy = 1.35
+	light.texture_scale = 3.6
+	light.color = Color(1.0, 0.72, 0.42)
+	light.energy = 1.55
 	light.position = Vector2(0, -8)
 	# Pillar occluders were throwing full-height shadow strips across the hall.
 	light.shadow_enabled = false

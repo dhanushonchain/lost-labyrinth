@@ -58,7 +58,7 @@ func _build_hall() -> void:
 				var variant := 0 if (x + y) % 3 else 1
 				floor_layer.set_cell(cell, source_id, Vector2i(variant, 0))
 	var ambient := CanvasModulate.new()
-	ambient.color = Color(0.22, 0.3, 0.34)
+	ambient.color = Color(0.36, 0.44, 0.48)
 	add_child(ambient)
 	_add_torch(Vector2(78, 78))
 	_add_torch(Vector2(562, 78))
@@ -82,9 +82,9 @@ func _add_torch(at: Vector2) -> void:
 	torch.play("burn")
 	var light := PointLight2D.new()
 	light.texture = GLOW
-	light.texture_scale = 2.4
-	light.color = Color(1.0, 0.68, 0.38)
-	light.energy = 1.3
+	light.texture_scale = 2.8
+	light.color = Color(1.0, 0.72, 0.42)
+	light.energy = 1.55
 	light.position = Vector2(0, -8)
 	torch.add_child(light)
 	add_child(torch)
@@ -96,4 +96,12 @@ func _add_knight() -> void:
 	knight.sheet_path = "res://assets/sprites/player.png"
 	knight.position = Vector2(320, 108)
 	knight.scale = Vector2(2, 2)
+	knight.modulate = Color(1.55, 1.42, 1.22)
 	add_child(knight)
+	var lamp := PointLight2D.new()
+	lamp.texture = GLOW
+	lamp.texture_scale = 3.1
+	lamp.color = Color(1.0, 0.86, 0.62)
+	lamp.energy = 1.7
+	lamp.position = knight.position + Vector2(0, -16)
+	add_child(lamp)
