@@ -119,6 +119,28 @@ func is_down() -> bool:
 	return _dead
 
 
+func export_state() -> Dictionary:
+	return {
+		"health": health.current,
+		"max_health": health.max_health,
+		"attack_damage": attack_damage,
+		"x": global_position.x,
+		"y": global_position.y,
+		"facing_x": facing.x,
+		"facing_y": facing.y,
+	}
+
+
+func apply_state(data: Dictionary) -> void:
+	health.max_health = int(data["max_health"])
+	health.current = int(data["health"])
+	attack_damage = int(data["attack_damage"])
+	facing = Vector2(float(data["facing_x"]), float(data["facing_y"]))
+	global_position = Vector2(float(data["x"]), float(data["y"]))
+	health.changed.emit(health.current, health.max_health)
+	show_anim("idle", facing)
+
+
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_changed.emit(current, maximum)
 

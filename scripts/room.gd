@@ -13,6 +13,8 @@ const GLOW := preload("res://assets/lights/glow.png")
 const TORCH_TEX := preload("res://assets/sprites/torch.png")
 const STATUE_TEX := preload("res://assets/sprites/statue.png")
 
+const SKELETON_SLOTS: Array[Vector2i] = [Vector2i(8, 6), Vector2i(15, 6)]
+
 const PILLARS: Array[Vector2i] = [
 	Vector2i(6, 4), Vector2i(12, 4), Vector2i(17, 4),
 	Vector2i(6, 9), Vector2i(17, 9),
@@ -23,6 +25,7 @@ var _source_id := 0
 var _alive := 0
 var _hint := ""
 var _time := 0.0
+var _save_tick := 0.0
 var _torch_frames: SpriteFrames
 var _decor := {}
 
@@ -67,12 +70,13 @@ func _ready() -> void:
 	$Player.position = _feet(Vector2i(12, 12))
 	$Chest.position = _feet(Vector2i(12, 8))
 	$Chest.looted.connect(_on_looted)
-	for cell in [Vector2i(8, 6), Vector2i(15, 6)]:
-		var skeleton = SKELETON_SCENE.instantiate()
-		skeleton.position = _feet(cell)
-		add_child(skeleton)
-		skeleton.died.connect(_on_skeleton_died)
-		_alive += 1
+	var saved := SaveGame.read_data()
+	if saved.is_empty():
+		_spawn_skeletons(SKELETON_SLOTS)
+	else:
+		_apply_save(saved)
+	$Player.health_changed.connect(func(_current, _maximum): _autosave())
+	_autosave()
 	var camera := $Player/Camera2D as Camera2D
 	camera.limit_left = 0
 	camera.limit_top = 0
@@ -95,16 +99,22 @@ func _process(delta: float) -> void:
 	if next != _hint:
 		_hint = next
 		hint_changed.emit(next)
+	_save_tick += delta
+	if _save_tick >= 2.0:
+		_save_tick = 0.0
+		_autosave()
 
 
 func _on_skeleton_died() -> void:
 	_alive -= 1
 	if _alive <= 0:
 		$Chest.unlock()
+	_autosave()
 
 
 func _on_looted(message: String) -> void:
 	reward_found.emit(message)
+	_autosave()
 
 
 func _build_map() -> void:
@@ -229,3 +239,58 @@ func _make_torch_frames() -> SpriteFrames:
 
 func _feet(cell: Vector2i) -> Vector2:
 	return Vector2(cell.x * TILE + TILE * 0.5, cell.y * TILE + TILE * 0.5)
+
+
+func _spawn_skeletons(cells: Array) -> void:
+	for slot in cells.size():
+		var cell = cells[slot]
+		var skeleton = SKELETON_SCENE.instantiate()
+		skeleton.set_meta("slot", slot)
+		skeleton.position = cell if cell is Vector2 else _feet(cell)
+		add_child(skeleton)
+		skeleton.died.connect(_on_skeleton_died)
+		_alive += 1
+
+
+func _apply_save(saved: Dictionary) -> void:
+	$Player.apply_state(saved["player"])
+	$Chest.apply_state(bool(saved["chest_unlocked"]), bool(saved["chest_opened"]))
+	var slots: Array = saved["skeletons"]
+	for entry in slots:
+		if not bool(entry["alive"]):
+			continue
+		var skeleton = SKELETON_SCENE.instantiate()
+		skeleton.set_meta("slot", int(entry["slot"]))
+		add_child(skeleton)
+		skeleton.apply_state(int(entry["health"]), Vector2(float(entry["x"]), float(entry["y"])))
+		skeleton.died.connect(_on_skeleton_died)
+		_alive += 1
+
+
+func _autosave() -> void:
+	if $Player.is_down() or $Player.hp() <= 0:
+		SaveGame.clear()
+		return
+	SaveGame.write_data(_capture())
+
+
+func _capture() -> Dictionary:
+	var skeletons: Array = []
+	for slot in SKELETON_SLOTS.size():
+		var found = null
+		for node in get_tree().get_nodes_in_group("skeleton"):
+			if int(node.get_meta("slot")) == slot:
+				found = node
+				break
+		if found == null or found.is_down():
+			skeletons.append({"slot": slot, "alive": false})
+		else:
+			var state = found.export_state()
+			state["slot"] = slot
+			skeletons.append(state)
+	return {
+		"player": $Player.export_state(),
+		"skeletons": skeletons,
+		"chest_unlocked": $Chest.unlocked,
+		"chest_opened": $Chest.opened,
+	}

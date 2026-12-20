@@ -85,6 +85,26 @@ func _process(delta: float) -> void:
 		$Visual.modulate = Color.WHITE
 
 
+func is_down() -> bool:
+	return _dead
+
+
+func export_state() -> Dictionary:
+	return {
+		"alive": not _dead,
+		"health": health.current,
+		"x": global_position.x,
+		"y": global_position.y,
+	}
+
+
+func apply_state(health_value: int, at: Vector2) -> void:
+	health.current = health_value
+	global_position = at
+	health.changed.emit(health.current, health.max_health)
+	queue_redraw()
+
+
 func take_damage(amount: int) -> void:
 	if _dead or amount <= 0:
 		return

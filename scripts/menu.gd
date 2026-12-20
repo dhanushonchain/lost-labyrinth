@@ -1,0 +1,101 @@
+extends Node2D
+
+const TILES := preload("res://assets/tiles/dungeon.png")
+const GLOW := preload("res://assets/lights/glow.png")
+const TORCH_TEX := preload("res://assets/sprites/torch.png")
+const WORDMARK := preload("res://assets/sprites/wordmark.png")
+
+const TILE := 32
+
+
+func _ready() -> void:
+	_build_hall()
+	_add_knight()
+	$UI/Wordmark.texture = WORDMARK
+	$UI/Buttons/Continue.disabled = not SaveGame.has_save()
+	$UI/Buttons/Play.grab_focus()
+	$UI/Buttons/Play.pressed.connect(_play)
+	$UI/Buttons/Continue.pressed.connect(_continue)
+	$UI/Buttons/Multiplayer.pressed.connect(_multiplayer)
+
+
+func _play() -> void:
+	SaveGame.clear()
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+func _continue() -> void:
+	if SaveGame.has_save():
+		get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+func _multiplayer() -> void:
+	$UI/Note.text = "Multiplayer is still sealed."
+	$UI/Note.visible = true
+
+
+func _build_hall() -> void:
+	var tileset := TileSet.new()
+	tileset.tile_size = Vector2i(TILE, TILE)
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = TILES
+	atlas.texture_region_size = Vector2i(TILE, TILE)
+	var source_id := tileset.add_source(atlas)
+	for column in 8:
+		atlas.create_tile(Vector2i(column, 0))
+	var floor_layer := TileMapLayer.new()
+	floor_layer.tile_set = tileset
+	floor_layer.z_index = -10
+	var wall_layer := TileMapLayer.new()
+	wall_layer.tile_set = tileset
+	wall_layer.z_index = -1
+	add_child(floor_layer)
+	add_child(wall_layer)
+	for y in 12:
+		for x in 20:
+			var cell := Vector2i(x, y)
+			if x == 0 or y == 0 or x == 19 or y == 11:
+				wall_layer.set_cell(cell, source_id, Vector2i(6, 0))
+			else:
+				var variant := 0 if (x + y) % 3 else 1
+				floor_layer.set_cell(cell, source_id, Vector2i(variant, 0))
+	var ambient := CanvasModulate.new()
+	ambient.color = Color(0.22, 0.3, 0.34)
+	add_child(ambient)
+	_add_torch(Vector2(78, 78))
+	_add_torch(Vector2(562, 78))
+
+
+func _add_torch(at: Vector2) -> void:
+	var frames := SpriteFrames.new()
+	if frames.has_animation("default"):
+		frames.remove_animation("default")
+	frames.add_animation("burn")
+	frames.set_animation_loop("burn", true)
+	frames.set_animation_speed("burn", 8.0)
+	for column in 4:
+		var region := AtlasTexture.new()
+		region.atlas = TORCH_TEX
+		region.region = Rect2(column * 16, 0, 16, 24)
+		frames.add_frame("burn", region)
+	var torch := AnimatedSprite2D.new()
+	torch.sprite_frames = frames
+	torch.position = at
+	torch.play("burn")
+	var light := PointLight2D.new()
+	light.texture = GLOW
+	light.texture_scale = 2.4
+	light.color = Color(1.0, 0.68, 0.38)
+	light.energy = 1.3
+	light.position = Vector2(0, -8)
+	torch.add_child(light)
+	add_child(torch)
+
+
+func _add_knight() -> void:
+	var knight := AnimatedSprite2D.new()
+	knight.set_script(load("res://scripts/actor_visual.gd"))
+	knight.sheet_path = "res://assets/sprites/player.png"
+	knight.position = Vector2(320, 108)
+	knight.scale = Vector2(2, 2)
+	add_child(knight)

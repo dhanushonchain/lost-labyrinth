@@ -1,0 +1,144 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+bg_color = Color(0.1, 0.13, 0.15, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.38, 0.3, 1)
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+bg_color = Color(0.16, 0.18, 0.16, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.62, 0.32, 1)
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+bg_color = Color(0.14, 0.16, 0.14, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.74, 0.4, 1)
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+bg_color = Color(0.22, 0.16, 0.1, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.74, 0.4, 1)
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_disabled"]
+bg_color = Color(0.08, 0.09, 0.1, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.24, 0.22, 1)
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[node name="Menu" type="Node2D"]
+script = ExtResource("1_menu")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Wordmark" type="TextureRect" parent="UI"]
+offset_left = 160.0
+offset_top = 156.0
+offset_right = 480.0
+offset_bottom = 208.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Buttons" type="VBoxContainer" parent="UI"]
+offset_left = 210.0
+offset_top = 214.0
+offset_right = 430.0
+offset_bottom = 346.0
+theme_override_constants/separation = 10
+
+[node name="Play" type="Button" parent="UI/Buttons"]
+custom_minimum_size = Vector2(220, 34)
+theme_override_colors/font_color = Color(0.94, 0.88, 0.74, 1)
+theme_override_colors/font_hover_color = Color(1, 0.86, 0.55, 1)
+theme_override_colors/font_focus_color = Color(1, 0.9, 0.62, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.45, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.42, 0.38, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_disabled")
+text = "Play"
+
+[node name="Continue" type="Button" parent="UI/Buttons"]
+custom_minimum_size = Vector2(220, 34)
+theme_override_colors/font_color = Color(0.94, 0.88, 0.74, 1)
+theme_override_colors/font_hover_color = Color(1, 0.86, 0.55, 1)
+theme_override_colors/font_focus_color = Color(1, 0.9, 0.62, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.45, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.42, 0.38, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_disabled")
+text = "Continue"
+
+[node name="Multiplayer" type="Button" parent="UI/Buttons"]
+custom_minimum_size = Vector2(220, 34)
+theme_override_colors/font_color = Color(0.94, 0.88, 0.74, 1)
+theme_override_colors/font_hover_color = Color(1, 0.86, 0.55, 1)
+theme_override_colors/font_focus_color = Color(1, 0.9, 0.62, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.45, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.42, 0.38, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_disabled")
+text = "Multiplayer"
+
+[node name="Note" type="Label" parent="UI"]
+visible = false
+offset_left = 80.0
+offset_top = 8.0
+offset_right = 560.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.74, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "Multiplayer is still sealed."
+horizontal_alignment = 1

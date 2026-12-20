@@ -643,56 +643,85 @@ def build_glow():
     write_png(ROOT / "assets/lights/glow.png", c)
 
 
+FONT = {
+    "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    "B": ("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
+    "H": ("#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    "I": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"),
+    "L": ("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
+    "N": ("#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"),
+    "O": (".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+    "R": ("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
+    "S": (".####", "#....", "#....", ".###.", "....#", "....#", "####."),
+    "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+    "Y": ("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+}
+
+
+def _text_width(text, scale, gap):
+    return len(text) * (5 * scale + gap) - gap
+
+
+def _draw_text(canvas, text, x, y, scale, color):
+    cursor = x
+    for glyph in text:
+        rows = FONT[glyph]
+        for row, bits in enumerate(rows):
+            for col, bit in enumerate(bits):
+                if bit != "#":
+                    continue
+                for sy in range(scale):
+                    for sx in range(scale):
+                        canvas.set(cursor + col * scale + sx, y + row * scale + sy, color)
+        cursor += 5 * scale + 2
+
+
+def _stamp(dest, src, dx, dy, scale):
+    for y in range(src.h):
+        for x in range(src.w):
+            color = src.get(x, y)
+            if color[3] == 0:
+                continue
+            for sy in range(scale):
+                for sx in range(scale):
+                    dest.set(dx + x * scale + sx, dy + y * scale + sy, color)
+
+
+def build_wordmark():
+    lines = ("LOST", "LABYRINTH")
+    scale = 3
+    gap = 2
+    width = max(_text_width(line, scale, gap) for line in lines)
+    height = len(lines) * (7 * scale + 4) - 4
+    plate = Canvas(width, height)
+    y = 0
+    ink = (232, 196, 130, 255)
+    for line in lines:
+        _draw_text(plate, line, (width - _text_width(line, scale, gap)) // 2, y, scale, ink)
+        y += 7 * scale + 4
+    write_png(ROOT / "assets/sprites/wordmark.png", plate)
+    return plate
+
+
 def build_icon():
-    """Application icon: a stone arch and torch. Drawn at 64px, saved at 256."""
-    size = 64
-    src = Canvas(size, size)
-    src.fill((14, 18, 22, 255))
-    for y in range(size):
-        for x in range(size):
-            edge = min(x, y, size - 1 - x, size - 1 - y)
-            if edge < 4:
-                course = (x // 8 + y // 8) % 2
-                src.set(x, y, C["stone1"] if course == 0 else C["stone0"])
-                if edge == 0:
-                    src.set(x, y, C["ink"])
-                elif edge == 1 and y < size // 2:
-                    src.set(x, y, C["stone2"])
-    # Archway.
-    for y in range(10, 30):
-        for x in range(10, 54):
-            dx = (x + 0.5 - 32) / 22
-            dy = (y + 0.5 - 30) / 18
-            radius = dx * dx + dy * dy
-            if 0.62 <= radius <= 1.0:
-                src.set(x, y, C["stone2"] if x < 30 else C["stone0"])
-    src.rect(12, 26, 8, 28, C["stone0"])
-    src.rect(44, 26, 8, 28, C["stone1"])
-    src.rect(13, 26, 2, 26, C["stone2"])
-    src.rect(49, 26, 2, 26, C["stone3"])
-    src.rect(12, 50, 40, 4, C["stone3"])
-    # Door shadow.
-    for y in range(30, 50):
-        for x in range(20, 44):
-            src.set(x, y, (10, 14, 16, 255))
-    # A short labyrinth on the threshold.
-    src.line(22, 44, 42, 44, C["stone1"])
-    src.line(22, 44, 22, 38, C["stone1"])
-    src.line(28, 44, 28, 40, C["stone2"])
-    src.line(28, 40, 36, 40, C["stone2"])
-    src.line(36, 40, 36, 46, C["stone1"])
-    # Torch.
-    src.rect(30, 34, 4, 12, C["iron"])
-    src.rect(27, 33, 10, 3, C["iron"])
-    src.ellipse(32, 28, 6, 7, C["amber"])
-    src.ellipse(32, 29, 3, 4, C["flame"])
-    src.set(32, 22, C["flame_hi"])
-    src.set(31, 24, C["flame_hi"])
-    src.set(34, 26, C["flame"])
+    """Application icon: the knight, a stone frame, and the name."""
     icon = Canvas(256, 256)
+    icon.fill((14, 18, 22, 255))
     for y in range(256):
         for x in range(256):
-            icon.set(x, y, src.get(x // 4, y // 4))
+            edge = min(x, y, 255 - x, 255 - y)
+            if edge > 10:
+                continue
+            course = ((x // 16) + (y // 16)) % 2
+            icon.set(x, y, C["stone1"] if course == 0 else C["stone0"])
+            if edge < 2:
+                icon.set(x, y, C["ink"])
+            elif edge < 4:
+                icon.set(x, y, C["stone2"])
+    hero = draw_hero("down", 0, "idle")
+    _stamp(icon, hero, (256 - 48 * 3) // 2, 28, 3)
+    plate = build_wordmark()
+    _stamp(icon, plate, (256 - plate.w) // 2, 186, 1)
     write_png(ROOT / "icon.png", icon)
 
 
