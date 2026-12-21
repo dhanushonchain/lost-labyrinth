@@ -8,7 +8,7 @@ const HealthScript = preload("res://scripts/health.gd")
 @export var attack_damage := 1
 @export var aggro_range := 230.0
 @export var strike_range := 30.0
-const STRIKE_DELAY := 0.0001
+const STRIKE_DELAY := 0.4
 
 var facing := Vector2.DOWN
 var _dead := false
