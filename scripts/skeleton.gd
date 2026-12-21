@@ -8,6 +8,7 @@ const HealthScript = preload("res://scripts/health.gd")
 @export var attack_damage := 1
 @export var aggro_range := 230.0
 @export var strike_range := 30.0
+const STRIKE_DELAY := 0.0001
 
 var facing := Vector2.DOWN
 var _dead := false
@@ -46,9 +47,7 @@ func _physics_process(delta: float) -> void:
 		_attack_time += delta
 		velocity = Vector2.ZERO
 		move_and_slide()
-		if _attack_time >= 0.16:
-			$Hitbox.monitoring = true
-		if _attack_time >= 0.28 and not _did_strike:
+		if _attack_time >= STRIKE_DELAY and not _did_strike:
 			_did_strike = true
 			for body in $Hitbox.get_overlapping_bodies():
 				if body.is_in_group("player"):
@@ -63,6 +62,7 @@ func _physics_process(delta: float) -> void:
 		_attacking = true
 		_attack_time = 0.0
 		_did_strike = false
+		$Hitbox.monitoring = true
 		$Hitbox.position = facing * 18.0 + Vector2(0, -8)
 		show_anim("attack", facing)
 		velocity = Vector2.ZERO
